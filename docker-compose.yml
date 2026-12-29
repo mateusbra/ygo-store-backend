@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ygo
+      POSTGRES_PASSWORD: ygo
+      POSTGRES_DB: ygo_store
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ygo -d ygo_store"]
+      interval: 2s
+      retries: 15
+
+  backend:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://ygo:ygo@db:5432/ygo_store
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c "npx prisma db init && npm run start:prod"
+
+volumes:
+  pgdata:

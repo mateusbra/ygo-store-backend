@@ -1,0 +1,18 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model Card {
+  id        Int                @id @default(autoincrement())
+  name      String
+  type      String
+  rarity    String?
+  price     Decimal
+  stock     Int                @default(0)
+  imageUrl  String?
+  createdAt DateTime           @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
